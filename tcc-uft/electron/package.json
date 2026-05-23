@@ -1,0 +1,54 @@
+{
+  "name": "tcc-uft-desktop",
+  "version": "1.0.0",
+  "description": "Sistema TCC UFT - Plataforma acadêmica para trabalhos em ABNT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build-win": "electron-builder --win",
+    "build-mac": "electron-builder --mac",
+    "build-linux": "electron-builder --linux"
+  },
+  "author": "Sistema TCC UFT",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "br.uft.tcc-sistema",
+    "productName": "Sistema TCC UFT",
+    "directories": {
+      "output": "../dist",
+      "buildResources": "../assets"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "../index.html",
+      "../src/**/*",
+      "../assets/**/*"
+    ],
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "../assets/icon.png"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "../assets/icon.png",
+      "category": "public.app-category.education"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "icon": "../assets/icon.png",
+      "category": "Education"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

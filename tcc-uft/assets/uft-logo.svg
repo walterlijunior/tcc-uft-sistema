@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="120" height="120">
+  <defs>
+    <linearGradient id="uftGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#003d7a"/>
+      <stop offset="100%" style="stop-color:#0066b3"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="95" fill="url(#uftGrad)"/>
+  <circle cx="100" cy="100" r="95" fill="none" stroke="#ffd700" stroke-width="3"/>
+  <text x="100" y="80" font-family="Georgia, serif" font-size="38" font-weight="bold" fill="#ffd700" text-anchor="middle">UFT</text>
+  <text x="100" y="110" font-family="Georgia, serif" font-size="9" fill="#ffffff" text-anchor="middle">UNIVERSIDADE FEDERAL</text>
+  <text x="100" y="125" font-family="Georgia, serif" font-size="9" fill="#ffffff" text-anchor="middle">DO TOCANTINS</text>
+  <path d="M 60 145 L 80 155 L 100 145 L 120 155 L 140 145" stroke="#ffd700" stroke-width="2" fill="none"/>
+  <circle cx="80" cy="155" r="3" fill="#ffd700"/>
+  <circle cx="100" cy="145" r="3" fill="#ffd700"/>
+  <circle cx="120" cy="155" r="3" fill="#ffd700"/>
+</svg>

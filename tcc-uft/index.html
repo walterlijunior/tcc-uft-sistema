@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema TCC UFT — Plataforma Acadêmica Inteligente</title>
+
+<!-- Bibliotecas locais (funciona offline desde o primeiro segundo) -->
+<script src="vendor/react.js"></script>
+<script src="vendor/react-dom.js"></script>
+<script src="vendor/htm.js"></script>
+<script src="vendor/docx.js"></script>
+<script src="vendor/jspdf.js"></script>
+<script src="vendor/html2canvas.js"></script>
+
+<!-- CSS utility próprio (sem CDN) -->
+<link rel="stylesheet" href="vendor/utilities.css">
+
+<!-- Fontes (carregadas em segundo plano - app funciona sem elas) -->
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
+<style>
+  :root {
+    /* Paleta institucional UFT — azul-marinho do portal oficial */
+    --uft-blue: #00529b;
+    --uft-blue-light: #1a73c0;
+    --uft-blue-dark: #003a6e;
+    --uft-gold: #f3a712;
+    --bg-app: #eef1f5;
+    --paper: #ffffff;
+    --ink: #1a2733;
+    --ink-soft: #5a6775;
+    --rule: #dde3ea;
+    --accent: #b3261e;
+  }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg-app);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-serif-academic { font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif; }
+  .font-mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+
+  .abnt-page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 30mm 20mm 20mm 30mm;
+    background: white;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    margin: 0 auto 20px;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    color: var(--ink);
+    text-align: justify;
+    position: relative;
+  }
+  .abnt-page .page-num { position: absolute; top: 15mm; right: 20mm; font-size: 10pt; }
+  .abnt-page h1, .abnt-page h2, .abnt-page h3, .abnt-page h4 { text-align: left; margin: 0 0 12pt 0; }
+  .abnt-page h1 { font-size: 12pt; font-weight: bold; text-transform: uppercase; }
+  .abnt-page h2 { font-size: 12pt; font-weight: bold; }
+  .abnt-page h3 { font-size: 12pt; font-weight: normal; font-style: italic; }
+  .abnt-page h4 { font-size: 12pt; font-weight: normal; }
+  .abnt-page p { text-indent: 1.25cm; margin: 0 0 6pt 0; line-height: 1.5; }
+  .abnt-page .resumo-titulo { text-align: center; font-weight: bold; text-transform: uppercase; margin-bottom: 18pt; }
+  .abnt-page .resumo-corpo p { text-indent: 0; text-align: justify; }
+
+  .figura-abnt, .quadro-abnt, .tabela-abnt { margin: 18pt 0; }
+  .legenda-topo { text-align: center; font-size: 10pt; margin-bottom: 6pt; }
+  .fonte { text-align: center; font-size: 10pt; margin-top: 4pt; }
+
+  .panel-shadow { box-shadow: inset -1px 0 0 var(--rule), 2px 0 8px rgba(0,0,0,0.03); }
+  .section-tree-item { transition: background 0.12s ease; }
+  .section-tree-item:hover { background: rgba(0, 82, 155, 0.07); }
+  .section-tree-item.active { background: rgba(0, 82, 155, 0.12); border-left: 3px solid var(--uft-blue); }
+
+  .dashboard-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f4f7fa 100%);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.02), 0 8px 24px rgba(0,0,0,0.04);
+  }
+
+  .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .swot-quad { padding: 16px; border-radius: 10px; color: white; display: flex; flex-direction: column; min-height: 180px; overflow: auto; }
+  .swot-quad.S { background: linear-gradient(135deg, #166534, #15803d); }
+  .swot-quad.W { background: linear-gradient(135deg, #991b1b, #b91c1c); }
+  .swot-quad.O { background: linear-gradient(135deg, #1e40af, #2563eb); }
+  .swot-quad.T { background: linear-gradient(135deg, #92400e, #b45309); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 8px;
+    font-weight: 500; font-size: 14px;
+    transition: all 0.15s ease;
+    cursor: pointer; border: 1px solid transparent;
+  }
+  .btn-primary { background: var(--uft-blue); color: white; }
+  .btn-primary:hover { background: var(--uft-blue-light); }
+  .btn-secondary { background: white; color: var(--ink); border-color: var(--rule); }
+  .btn-secondary:hover { background: #f4f7fa; border-color: var(--uft-blue); }
+  .btn-ghost { background: transparent; color: var(--ink-soft); }
+  .btn-ghost:hover { background: rgba(0,0,0,0.05); }
+
+  .input, .textarea, .select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: white;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input:focus, .textarea:focus, .select:focus {
+    outline: none;
+    border-color: var(--uft-blue);
+    box-shadow: 0 0 0 3px rgba(0,61,122,0.12);
+  }
+  .textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+  .label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d4cfc0; border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: #b8b0a0; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.25s ease-out; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { width: 48px; height: 48px; border: 3px solid #e6e2d6; border-top-color: #003d7a; border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+  @media print {
+    body * { visibility: hidden; }
+    #print-area, #print-area * { visibility: visible; }
+    #print-area { position: absolute; left: 0; top: 0; width: 100%; }
+    .abnt-page { box-shadow: none; margin: 0; page-break-after: always; }
+  }
+
+  /* Painel de diagnóstico */
+  #erro-boot {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(20,20,20,0.95);
+    color: #f1f1f1;
+    z-index: 9999;
+    padding: 40px;
+    overflow: auto;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 13px;
+  }
+  #erro-boot h1 { color: #ff6b6b; font-family: Georgia, serif; font-size: 28px; margin: 0 0 16px; }
+  #erro-boot h3 { color: #fff; margin: 20px 0 8px; font-size: 14px; }
+  #erro-boot pre { background: #0a0a0a; padding: 16px; border-radius: 8px; white-space: pre-wrap; word-break: break-word; margin: 0; }
+  #erro-boot .ok { color: #51cf66; }
+  #erro-boot .warn { color: #ffd43b; }
+  #erro-boot .fail { color: #ff6b6b; }
+  #erro-boot .pista { background: #1a3a1a; border-left: 3px solid #51cf66; padding: 12px 16px; border-radius: 4px; margin: 16px 0; color: #d4f4d4; }
+</style>
+</head>
+<body>
+  <div id="root">
+    <div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:16px;">
+      <div class="spinner"></div>
+      <p style="font-family:'Crimson Pro',Georgia,serif;color:#3a3a3a;font-size:18px;">Carregando Sistema TCC UFT...</p>
+      <p id="boot-status" style="color:#888;font-size:12px;font-family:monospace;">iniciando…</p>
+    </div>
+  </div>
+
+  <div id="erro-boot">
+    <h1>⚠ Erro ao iniciar o sistema</h1>
+    <p>Algo travou no carregamento. Detalhes abaixo:</p>
+    <div id="erro-boot-conteudo"></div>
+    <div class="pista">
+      <strong>Soluções possíveis:</strong><br>
+      1) Verifique se a pasta <code>vendor/</code> está dentro da mesma pasta do <code>index.html</code><br>
+      2) Use um navegador moderno (Chrome, Edge, Firefox — versão recente)<br>
+      3) Se aparecer erro de CORS/fetch, abra um servidor local: na pasta do projeto, rode <code>python -m http.server 8765</code> e acesse <code>http://localhost:8765</code><br>
+      4) Aperte F12 para ver detalhes no console
+    </div>
+  </div>
+
+  <script>
+    var bootLog = [];
+    function bootStatus(msg) {
+      bootLog.push(new Date().toISOString().slice(11, 19) + ' ' + msg);
+      var el = document.getElementById('boot-status');
+      if (el) el.textContent = msg;
+    }
+
+    function verificarDeps() {
+      var deps = [
+        ['React', typeof React !== 'undefined' && React.version],
+        ['ReactDOM', typeof ReactDOM !== 'undefined' && ReactDOM.createRoot ? 'ok' : false],
+        ['htm', typeof htm !== 'undefined' && htm.bind ? 'ok' : false],
+        ['docx', typeof docx !== 'undefined' && docx.Document ? 'ok' : false],
+        ['jspdf', typeof window.jspdf !== 'undefined' && window.jspdf.jsPDF ? 'ok' : false],
+        ['html2canvas', typeof html2canvas !== 'undefined' ? 'ok' : false],
+        ['IndexedDB', typeof indexedDB !== 'undefined' ? 'ok' : false]
+      ];
+      var falhas = deps.filter(function(d) { return !d[1]; });
+      return { deps: deps, ok: falhas.length === 0, falhas: falhas };
+    }
+
+    window.addEventListener('error', function(e) {
+      var detalhes = (e.message || 'erro desconhecido');
+      if (e.filename) detalhes += '\n\nArquivo: ' + e.filename + ':' + (e.lineno || '?');
+      if (e.error && e.error.stack) detalhes += '\n\nStack:\n' + e.error.stack;
+      mostrarErro(detalhes);
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      mostrarErro('Promise rejeitada: ' + (e.reason && (e.reason.message || e.reason.toString()) || 'sem detalhes'));
+    });
+
+    function mostrarErro(detalhes) {
+      var painel = document.getElementById('erro-boot');
+      var conteudo = document.getElementById('erro-boot-conteudo');
+      if (!painel || !conteudo) return;
+      var check = verificarDeps();
+      var html = '<h3>Bibliotecas:</h3><pre>';
+      check.deps.forEach(function(d) {
+        var cls = d[1] ? 'ok' : 'fail';
+        var status = d[1] ? '✓ ' + d[0] + ' (carregado' + (typeof d[1] === 'string' && d[1] !== 'ok' ? ' v' + d[1] : '') + ')' : '✗ ' + d[0] + ' (FALHOU AO CARREGAR)';
+        html += '<span class="' + cls + '">' + status + '</span>\n';
+      });
+      html += '</pre><h3>Detalhes do erro:</h3><pre>' + detalhes + '</pre>';
+      html += '<h3>Log do boot:</h3><pre>' + bootLog.join('\n') + '</pre>';
+      conteudo.innerHTML = html;
+      painel.style.display = 'block';
+    }
+
+    bootStatus('Verificando bibliotecas locais...');
+    var check = verificarDeps();
+    if (!check.ok) {
+      mostrarErro('Estas bibliotecas não carregaram: ' + check.falhas.map(function(d) { return d[0]; }).join(', '));
+    } else {
+      bootStatus('Bibliotecas OK. Carregando módulos...');
+    }
+  </script>
+
+  <script>bootStatus('storage.js');</script>
+  <script src="src/storage.js"></script>
+  <script>bootStatus('templates.js');</script>
+  <script src="src/templates.js"></script>
+  <script>bootStatus('abnt.js');</script>
+  <script src="src/abnt.js"></script>
+  <script>bootStatus('state.js');</script>
+  <script src="src/state.js"></script>
+  <script>bootStatus('visual-editor.js');</script>
+  <script src="src/visual-editor.js"></script>
+  <script>bootStatus('exports.js');</script>
+  <script src="src/exports.js"></script>
+  <script>bootStatus('components.js');</script>
+  <script src="src/components.js"></script>
+  <script>bootStatus('app.js — montando interface');</script>
+  <script src="src/app.js"></script>
+
+  <script>
+    // Fail-safe: se após 4s o spinner continuar lá, mostra diagnóstico
+    setTimeout(function() {
+      var root = document.getElementById('root');
+      var spinner = root && root.querySelector('.spinner');
+      if (spinner && document.body.contains(spinner)) {
+        mostrarErro('A interface não foi renderizada após 4 segundos. Provavelmente houve uma exceção silenciosa em algum módulo. Aperte F12 e veja a aba Console para detalhes técnicos.');
+      }
+    }, 4000);
+  </script>
+</body>
+</html>
